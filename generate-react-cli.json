@@ -1,0 +1,43 @@
+{
+  "usesTypeScript": true,
+  "usesStyledComponents": true,
+  "testLibrary": "Testing Library",
+  "component": {
+    "default": {
+      "customTemplates": {
+        "component": "src/templates/default/component/index.tsx",
+        "style": "src/templates/default/component/TemplateName.styled.ts"
+      },
+      "path": "src/components",
+      "withStyle": true,
+      "withTest": false,
+      "withStory": false,
+      "withLazy": false,
+      "withIndex": false
+    },
+    "container": {
+      "customTemplates": {
+        "component": "src/templates/default/component/index.tsx",
+        "style": "src/templates/default/component/TemplateName.styled.ts"
+      },
+      "path": "src/containers",
+      "withStyle": true,
+      "withTest": false,
+      "withStory": false,
+      "withLazy": false,
+      "withIndex": false
+    },
+    "page": {
+      "customTemplates": {
+        "component": "src/templates/default/component/index.tsx",
+        "style": "src/templates/default/component/TemplateName.styled.ts"
+      },
+      "path": "src/pages",
+      "withStyle": true,
+      "withTest": false,
+      "withStory": false,
+      "withLazy": false,
+      "withIndex": false
+    }
+  }
+}
