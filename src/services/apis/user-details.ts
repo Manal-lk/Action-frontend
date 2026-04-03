@@ -9,16 +9,16 @@ const USER_DETAILS_BASE_URL = "/user-details";
 export const userDetailsApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getAndCreateConnectedUserIfNotExist: builder.mutation<TUserPrivilege, void>(
-      {
-        query: () => ({
-          url: USER_DETAILS_BASE_URL,
-          method: "POST",
-        }),
-      },
+        {
+          query: () => ({
+            url: USER_DETAILS_BASE_URL,
+            method: "POST",
+          }),
+        },
     ),
     getUsersByFullName: builder.query<
-      TUser[],
-      { fullName: string; workspaceId?: number; boardId?: number }
+        TUser[],
+        { fullName: string; workspaceId?: number; boardId?: number }
     >({
       query: ({ fullName, workspaceId, boardId }) => ({
         url: `${USER_DETAILS_BASE_URL}/search`,
@@ -31,8 +31,8 @@ export const userDetailsApi = api.injectEndpoints({
       }),
     }),
     getUsersByFullNameInWorkspace: builder.query<
-      TUser[],
-      { fullName: string; workspaceId?: number }
+        TUser[],
+        { fullName: string; workspaceId?: number }
     >({
       query: ({ fullName, workspaceId }) => ({
         url: `${USER_DETAILS_BASE_URL}/search/in-workspace`,

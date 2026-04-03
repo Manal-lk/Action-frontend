@@ -56,17 +56,17 @@ export const MenuItemButton = styled(IconButton)<MenuItemButtonProps>`
     min-width: 42px;
     border-radius: 30px;
     background: ${({ $isActive }) =>
-        $isActive
-            ? "var(--chakra-colors-sidebar-menuItemBgActive, var(--colors-sidebar-menuItemBgActive))"
-            : "var(--chakra-colors-sidebar-menuItemBg, var(--colors-sidebar-menuItemBg))"
+            $isActive
+                    ? "var(--chakra-colors-sidebar-menuItemBgActive, var(--colors-sidebar-menuItemBgActive))"
+                    : "var(--chakra-colors-sidebar-menuItemBg, var(--colors-sidebar-menuItemBg))"
     };
     padding: 2px;
 
     &:hover {
         background: ${({ $isActive }) =>
-            $isActive
-                ? "var(--chakra-colors-sidebar-menuItemBgActive, var(--colors-sidebar-menuItemBgActive))"
-                : "var(--chakra-colors-sidebar-menuItemBgHover, var(--colors-sidebar-menuItemBgHover))"
+                $isActive
+                        ? "var(--chakra-colors-sidebar-menuItemBgActive, var(--colors-sidebar-menuItemBgActive))"
+                        : "var(--chakra-colors-sidebar-menuItemBgHover, var(--colors-sidebar-menuItemBgHover))"
         };
     }
 
@@ -79,9 +79,9 @@ export const MenuItemIcon = styled(Box)<MenuItemButtonProps>`
     width: 24px;
     height: 24px;
     color: ${({ $isActive }) =>
-        $isActive
-            ? "var(--chakra-colors-sidebar-iconColorActive, var(--colors-sidebar-iconColorActive))"
-            : "var(--chakra-colors-sidebar-iconColor, var(--colors-sidebar-iconColor))"
+            $isActive
+                    ? "var(--chakra-colors-sidebar-iconColorActive, var(--colors-sidebar-iconColorActive))"
+                    : "var(--chakra-colors-sidebar-iconColor, var(--colors-sidebar-iconColor))"
     };
 
     & path {

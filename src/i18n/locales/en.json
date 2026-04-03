@@ -414,5 +414,26 @@
     "updateTitle": "Update Action",
     "createSubtitle": "Fill in the details to assign your new Action",
     "updateSubtitle": "Fill in the details to assign your Action"
+  },
+  "users": {
+    "page_title": "User Management",
+    "title": "Users",
+    "stat_total": "Total users",
+    "stat_admins": "Administrators",
+    "stat_users": "Users",
+    "search_placeholder": "Search by name, email or username…",
+    "all_roles": "All roles",
+    "role_super_admin": "Super Admin",
+    "role_admin": "Admin",
+    "role_user": "User",
+    "col_user": "USER",
+    "col_email": "EMAIL",
+    "col_username": "USERNAME",
+    "col_role": "ROLE",
+    "loading": "Loading…",
+    "error_loading": "Error loading users.",
+    "retry": "Retry",
+    "no_results": "No users found.",
+    "no_results_filter": "No users match the filters."
   }
 }

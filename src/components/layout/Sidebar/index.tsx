@@ -41,7 +41,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeItem, onNavigate }) => {
   // Update selected item based on current URL
   useEffect(() => {
     const currentRoute = SIDEBAR_MENU_ITEMS.find(
-      (item) => item.url === location.pathname,
+        (item) => item.url === location.pathname,
     );
     if (currentRoute) {
       setSelectedItem(currentRoute.id);
@@ -60,54 +60,55 @@ const Sidebar: React.FC<SidebarProps> = ({ activeItem, onNavigate }) => {
   };
   const getInitials = (name: string): string => {
     return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
   };
   return (
-    <SidebarContainer as="nav" aria-label="Main navigation">
-      {/* Top Section: Logo + Menu Items */}
-      <TopSection>
-        {/* Logo Section */}
-        <LogoWrapper>
-          <LogoBox as={LogoIcon} />
-        </LogoWrapper>
+      <SidebarContainer as="nav" aria-label="Main navigation">
+        {/* Top Section: Logo + Menu Items */}
+        <TopSection>
+          {/* Logo Section */}
+          <LogoWrapper>
+            <LogoBox as={LogoIcon} />
+          </LogoWrapper>
 
-        {/* Menu Items */}
-        <MenuItemsContainer>
-          {SIDEBAR_MENU_ITEMS.map((item) => {
-            const isActive = selectedItem === item.id;
-            const IconComponent = item.icon;
+          {/* Menu Items */}
+          <MenuItemsContainer>
+            {SIDEBAR_MENU_ITEMS.map((item) => {
+              const isActive = selectedItem === item.id;
+              const IconComponent = item.icon;
 
-            return (
-              <MenuItemButton
-                key={item.id}
-                aria-label={t(item.labelKey)}
-                title={t(item.labelKey)}
-                variant="ghost"
-                size="lg"
-                $isActive={isActive}
-                onClick={() => handleNavClick(item)}
-              >
-                <MenuItemIcon as={IconComponent} $isActive={isActive} />
-              </MenuItemButton>
-            );
-          })}
-        </MenuItemsContainer>
-      </TopSection>
+              return (
+                  <MenuItemButton
+                      key={item.id}
+                      aria-label={t(item.labelKey)}
+                      title={t(item.labelKey)}
+                      variant="ghost"
+                      size="lg"
+                      $isActive={isActive}
+                      onClick={() => handleNavClick(item)}
+                  >
+                    <MenuItemIcon as={IconComponent} $isActive={isActive} />
+                  </MenuItemButton>
+              );
+            })}
+          </MenuItemsContainer>
+        </TopSection>
 
-      {/* Avatar Section - Positioned at Bottom */}
-      <AvatarSection>
-        <AvatarRoot size="md">
-          <AvatarFallback onClick={handleLogout}>
-            {getInitials(connectedUser?.username || "")}
-          </AvatarFallback>
-        </AvatarRoot>
-      </AvatarSection>
-    </SidebarContainer>
+        {/* Avatar Section - Positioned at Bottom */}
+        <AvatarSection>
+          <AvatarRoot size="md">
+            <AvatarFallback onClick={handleLogout}>
+              {getInitials(connectedUser?.username || "")}
+            </AvatarFallback>
+          </AvatarRoot>
+        </AvatarSection>
+      </SidebarContainer>
   );
 };
+
 
 export default Sidebar;

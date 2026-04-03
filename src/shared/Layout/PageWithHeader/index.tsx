@@ -19,16 +19,16 @@ export interface PageWithHeaderProps {
 }
 
 export const PageWithHeader: React.FC<PageWithHeaderProps> = ({
-    children,
-    title = 'Workspace',
-    newItemLabel = 'New Workspace',
-    onNewItemClick,
-    shareType = 'Board',
-    workspaceId,
-    boardId,
-    onFilter,
-    onSearch,
-}) => {
+                                                                  children,
+                                                                  title = 'Workspace',
+                                                                  newItemLabel = 'New Workspace',
+                                                                  onNewItemClick,
+                                                                  shareType = 'Board',
+                                                                  workspaceId,
+                                                                  boardId,
+                                                                  onFilter,
+                                                                  onSearch,
+                                                              }) => {
     const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
     const [isNotificationDrawerOpen, setIsNotificationDrawerOpen] = useState(false);
     const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);

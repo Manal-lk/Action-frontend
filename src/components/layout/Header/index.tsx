@@ -60,15 +60,15 @@ interface AppHeaderProps {
 }
 
 const AppHeader: React.FC<AppHeaderProps> = ({
-  title = "Workspace",
-  newItemLabel = "New Workspace",
-  onSearch,
-  onFilter,
-  onNewWorkspace,
-  onShareBoard,
-  onNotification,
-  unreadNotificationsCount = 0,
-}) => {
+                                               title = "Workspace",
+                                               newItemLabel = "New Workspace",
+                                               onSearch,
+                                               onFilter,
+                                               onNewWorkspace,
+                                               onShareBoard,
+                                               onNotification,
+                                               unreadNotificationsCount = 0,
+                                             }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
@@ -79,38 +79,36 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   const [isOwnerDropdownOpen, setIsOwnerDropdownOpen] = useState(false);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [isTrelloImportDialogOpen, setIsTrelloImportDialogOpen] =
-    useState(false);
+      useState(false);
   const [isTrelloAuthenticating, setIsTrelloAuthenticating] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const isBoardPage =
-    matchPath(location.pathname, "/board-management") !== null;
-  const isDashboardPage = matchPath(location.pathname, "/public") !== null;
+
+  const isBoardPage     = matchPath("/:realm/board-management", location.pathname) !== null;
+  const isDashboardPage = matchPath("/:realm",                   location.pathname) !== null;
+  // ── Nouvelle condition : page Users — cache Search, New Workspace et Share ──
+  // La route est /:realm/user-management (ex: /public/user-management)
+  const isUsersPage = matchPath("/:realm/user-management", location.pathname) !== null;
+
   const { data: userWorkspaces, isLoading: workspacesLoading } =
-    useGetWorkspacesForCurrentUserQuery(
-      {
-        page: 0,
-        size: MAX_PAGE_SIZE,
-      },
-      { refetchOnMountOrArgChange: true },
-    );
+      useGetWorkspacesForCurrentUserQuery(
+          { page: 0, size: MAX_PAGE_SIZE },
+          { refetchOnMountOrArgChange: true },
+      );
   const { generatePath } = useRealmUrl();
 
-  // Get workspaceId from URL params
   const workspaceId = searchParams.get("workspaceId")
-    ? parseInt(searchParams.get("workspaceId")!, 10)
-    : undefined;
+      ? parseInt(searchParams.get("workspaceId")!, 10)
+      : undefined;
 
-  // Auto-select workspace from URL params
   useEffect(() => {
     const workspaceId = searchParams.get("workspaceId");
-
     if (!workspaceId) {
       setSelectedWorkspace(null);
     } else if (workspaceId && userWorkspaces?.content) {
       const workspace = userWorkspaces.content.find(
-        (w) => w.id === parseInt(workspaceId),
+          (w) => w.id === parseInt(workspaceId),
       );
       if (workspace) {
         setSelectedWorkspace({ id: workspace.id, name: workspace.name });
@@ -118,17 +116,15 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     }
   }, [userWorkspaces, searchParams]);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
+          dropdownRef.current &&
+          !dropdownRef.current.contains(event.target as Node)
       ) {
         setIsOwnerDropdownOpen(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
@@ -163,42 +159,34 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   };
 
   const handleClearFilters = () => {
-    console.log("Filters cleared");
-    onFilter?.({}); // Pass empty filters to indicate clearing
+    onFilter?.({});
   };
 
   const handleTrelloImportClick = async () => {
-    // Check if Trello client.js is loaded
     if (!TrelloService.isTrelloLoaded()) {
       alert(
-        t(
-          "trello.clientNotLoaded",
-          "Trello integration is not available. Please check your configuration.",
-        ),
+          t(
+              "trello.clientNotLoaded",
+              "Trello integration is not available. Please check your configuration.",
+          ),
       );
       return;
     }
-
-    // Check if already authenticated
     if (TrelloService.isAuthenticated()) {
-      // Show workspace selection dialog directly
       setIsTrelloImportDialogOpen(true);
       return;
     }
-
-    // Authenticate with Trello
     setIsTrelloAuthenticating(true);
     try {
       await TrelloService.authorize();
-      // After successful authentication, show workspace selection dialog
       setIsTrelloImportDialogOpen(true);
     } catch (error) {
       console.error("Trello authorization failed:", error);
       alert(
-        t(
-          "trello.authorizationFailed",
-          "Failed to authorize with Trello. Please try again.",
-        ),
+          t(
+              "trello.authorizationFailed",
+              "Failed to authorize with Trello. Please try again.",
+          ),
       );
     } finally {
       setIsTrelloAuthenticating(false);
@@ -210,144 +198,151 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   };
 
   return (
-    <HeaderContainer as="header">
-      <Loader isOpen={workspacesLoading} />
-      <HeaderContent>
-        {/* Title */}
-        <HeaderTitle as="h1">{title}</HeaderTitle>
+      <HeaderContainer as="header">
+        <Loader isOpen={workspacesLoading} />
+        <HeaderContent>
+          {/* Title */}
+          <HeaderTitle as="h1">{title}</HeaderTitle>
 
-        {/* Right Section: Search, Filter, and Action Buttons */}
-        <RightSection>
-          {/* Search and Filter Group */}
-          <SearchFilterGroup>
-            {/* Conditional: Select for Board Pages, Search for Others */}
-            {isBoardPage ? (
-              <SelectWrapper ref={dropdownRef}>
-                <SelectInput
-                  id="workspace"
-                  type="text"
-                  value={selectedWorkspace?.name || ""}
-                  placeholder={t("header.selectWorkspace")}
-                  onClick={handleSelectInputClick}
-                  readOnly
-                />
-                <SelectIconWrapper $isOpen={isOwnerDropdownOpen}>
-                  <ChevronDownIcon />
-                </SelectIconWrapper>
-                <DropdownMenu $isOpen={isOwnerDropdownOpen}>
-                  {userWorkspaces?.content.map((workspace) => (
-                    <DropdownItem
-                      key={workspace.id}
-                      onClick={() =>
-                        handleWorkspaceSelect({
-                          id: workspace.id,
-                          name: workspace.name,
-                        })
-                      }
-                    >
-                      {workspace.name}
-                    </DropdownItem>
-                  ))}
-                </DropdownMenu>
-              </SelectWrapper>
-            ) : (
-                !isDashboardPage ?
-              <SearchContainer>
-                <SearchIconWrapper>
-                  <SearchIconBox as={SearchIcon} />
-                </SearchIconWrapper>
-                <SearchInputGroup startElement={<Search />}>
-                  <SearchInput
-                    placeholder={t("common.search")}
-                    name="Search"
-                    value={searchQuery}
-                    onChange={handleSearchChange}
-                  />
-                </SearchInputGroup>
-              </SearchContainer>
-              :<></>
-            )}
+          {/* Right Section */}
+          <RightSection>
+            <SearchFilterGroup>
 
-            {onFilter && (
-              <FilterButton
-                variant="outline"
-                size="sm"
-                onClick={handleFilterClick}
-                aria-label={t("common.filter")}
-              >
-                <FilterIconBox as={FilterIcon} />
-              </FilterButton>
-            )}
+              {/* ── Search / Select ── caché sur Users page ── */}
+              {!isUsersPage && (
+                  isBoardPage ? (
+                      <SelectWrapper ref={dropdownRef}>
+                        <SelectInput
+                            id="workspace"
+                            type="text"
+                            value={selectedWorkspace?.name || ""}
+                            placeholder={t("header.selectWorkspace")}
+                            onClick={handleSelectInputClick}
+                            readOnly
+                        />
+                        <SelectIconWrapper $isOpen={isOwnerDropdownOpen}>
+                          <ChevronDownIcon />
+                        </SelectIconWrapper>
+                        <DropdownMenu $isOpen={isOwnerDropdownOpen}>
+                          {userWorkspaces?.content.map((workspace) => (
+                              <DropdownItem
+                                  key={workspace.id}
+                                  onClick={() =>
+                                      handleWorkspaceSelect({
+                                        id: workspace.id,
+                                        name: workspace.name,
+                                      })
+                                  }
+                              >
+                                {workspace.name}
+                              </DropdownItem>
+                          ))}
+                        </DropdownMenu>
+                      </SelectWrapper>
+                  ) : (
+                      !isDashboardPage ? (
+                          <SearchContainer>
+                            <SearchIconWrapper>
+                              <SearchIconBox as={SearchIcon} />
+                            </SearchIconWrapper>
+                            <SearchInputGroup startElement={<Search />}>
+                              <SearchInput
+                                  placeholder={t("common.search")}
+                                  name="Search"
+                                  value={searchQuery}
+                                  onChange={handleSearchChange}
+                              />
+                            </SearchInputGroup>
+                          </SearchContainer>
+                      ) : <></>
+                  )
+              )}
 
-            {/* New Item Button */}
-            { !isDashboardPage && (
-              <NewItemButton onClick={onNewWorkspace}>
-                <AddIconBox as={AddIcon} />
-                {newItemLabel}
-              </NewItemButton>
-              )
-            }
-            {/* Import from Trello Button */}
-            {workspaceId && (
-              <NewItemButton
-                onClick={handleTrelloImportClick}
-                disabled={isTrelloAuthenticating}
-              >
-                <AddIconBox as={AddIcon} />
-                {isTrelloAuthenticating
-                  ? t("trello.authorizing", "Authorizing...")
-                  : t("trello.import", "Import from Trello")}
-              </NewItemButton>
-            )}
+              {/* ── Filter ── caché sur Users page ── */}
+              {onFilter && !isUsersPage && (
+                  <FilterButton
+                      variant="outline"
+                      size="sm"
+                      onClick={handleFilterClick}
+                      aria-label={t("common.filter")}
+                  >
+                    <FilterIconBox as={FilterIcon} />
+                  </FilterButton>
+              )}
 
-            {(!title?.toLowerCase().includes("workspace")  && !isDashboardPage) && (
-              <NewItemButton onClick={onShareBoard}>
-                <ShareIconBox as={ShareIcon} />
-                {t("header.share")}
-              </NewItemButton>
-            )}
-          </SearchFilterGroup>
+              {/* ── New Item Button ── caché sur Dashboard et Users page ── */}
+              {!isDashboardPage && !isUsersPage && (
+                  <NewItemButton onClick={onNewWorkspace}>
+                    <AddIconBox as={AddIcon} />
+                    {newItemLabel}
+                  </NewItemButton>
+              )}
 
-          {/* Notification Button */}
-          <NotificationButton
-            variant="ghost"
-            onClick={onNotification}
-            aria-label={t("header.notifications")}
-          >
-            <BellIconBox as={BellIcon} />
-            {unreadNotificationsCount > 0 && (
-              <NotificationBadge
-                aria-label={t("notification.unreadCount", {
-                  count: unreadNotificationsCount,
-                })}
-              >
-                {parseUnreadCount(unreadNotificationsCount)}
-              </NotificationBadge>
-            )}
-          </NotificationButton>
+              {/* ── Import from Trello ── */}
+              {workspaceId && !isUsersPage && (
+                  <NewItemButton
+                      onClick={handleTrelloImportClick}
+                      disabled={isTrelloAuthenticating}
+                  >
+                    <AddIconBox as={AddIcon} />
+                    {isTrelloAuthenticating
+                        ? t("trello.authorizing", "Authorizing...")
+                        : t("trello.import", "Import from Trello")}
+                  </NewItemButton>
+              )}
 
-          {/* Language Switcher */}
-          <LanguageSwitcher />
-        </RightSection>
-      </HeaderContent>
+              {/* ── Share Button ── caché sur Dashboard et Users page ── */}
+              {!title?.toLowerCase().includes("workspace") &&
+                  !isDashboardPage &&
+                  !isUsersPage && (
+                      <NewItemButton onClick={onShareBoard}>
+                        <ShareIconBox as={ShareIcon} />
+                        {t("header.share")}
+                      </NewItemButton>
+                  )}
 
-      {/* Filter Drawer */}
-      <FilterDrawer
-        isOpen={isFilterDrawerOpen}
-        onClose={() => setIsFilterDrawerOpen(false)}
-        onApplyFilters={handleApplyFilters}
-        onClearFilters={handleClearFilters}
-      />
+            </SearchFilterGroup>
 
-      {/* Trello Import Dialog */}
-      {workspaceId && (
-        <TrelloImportDialog
-          isOpen={isTrelloImportDialogOpen}
-          onClose={() => setIsTrelloImportDialogOpen(false)}
-          workspaceId={workspaceId}
+            {/* Notification Button */}
+            <NotificationButton
+                variant="ghost"
+                onClick={onNotification}
+                aria-label={t("header.notifications")}
+            >
+              <BellIconBox as={BellIcon} />
+              {unreadNotificationsCount > 0 && (
+                  <NotificationBadge
+                      aria-label={t("notification.unreadCount", {
+                        count: unreadNotificationsCount,
+                      })}
+                  >
+                    {parseUnreadCount(unreadNotificationsCount)}
+                  </NotificationBadge>
+              )}
+            </NotificationButton>
+
+            {/* Language Switcher */}
+            <LanguageSwitcher />
+          </RightSection>
+        </HeaderContent>
+
+        {/* Filter Drawer */}
+        <FilterDrawer
+            isOpen={isFilterDrawerOpen}
+            onClose={() => setIsFilterDrawerOpen(false)}
+            onApplyFilters={handleApplyFilters}
+            onClearFilters={handleClearFilters}
         />
-      )}
-    </HeaderContainer>
+
+        {/* Trello Import Dialog */}
+        {workspaceId && (
+            <TrelloImportDialog
+                isOpen={isTrelloImportDialogOpen}
+                onClose={() => setIsTrelloImportDialogOpen(false)}
+                workspaceId={workspaceId}
+            />
+        )}
+      </HeaderContainer>
   );
 };
 
